@@ -74,6 +74,8 @@ Variáveis de ambiente (opcional): copie `.env.example` para `.env.local` e ajus
 | `VITE_API_URL` | Endereço da API. Sem ela, o front usa a API publicada. |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID do Google para o botão "Entrar com Google". |
 
+Se a API mudar de endereço, atualize também a diretiva `connect-src` da `Content-Security-Policy` em `vercel.json`; sem isso o navegador bloqueia as chamadas.
+
 Ambiente de desenvolvimento:
 
 ```bash
