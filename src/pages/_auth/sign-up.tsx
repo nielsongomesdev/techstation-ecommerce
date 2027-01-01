@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { RegisterForm } from "../../components/RegisterForm";
 import { Logo } from "../../components/Logo";
 import { Separator } from "../../components/Separator";
@@ -7,29 +7,33 @@ import { GoogleAuthButton } from "../../components/GoogleAuthButton";
 export const Route = createFileRoute("/_auth/sign-up")({
   component: RouteComponent,
   head: () => ({
-    meta: [
-      { title: "Cadastre-se - TechStation" }
-    ]
-  })
+    meta: [{ title: "Criar conta - TechStation" }],
+  }),
 });
 
 function RouteComponent() {
   return (
-    <section className="min-h-screen w-full flex justify-center items-center bg-surface p-5">
-      <div className="w-[450px] bg-white  rounded-2xl p-5 flex flex-col">
+    <main className="bg-surface min-h-screen w-full flex justify-center items-center p-5">
+      <div className="w-full max-w-130 bg-white rounded-2xl p-6 sm:p-10 shadow-md flex flex-col">
         <Logo />
+
+        <h1 className="font-bold text-2xl mt-6 mb-1">Criar conta</h1>
+
+        <p className="mb-5 text-text-secondary">Preencha seus dados para comprar na TechStation.</p>
+
         <RegisterForm />
+
         <Separator />
 
-         <GoogleAuthButton />
+        <GoogleAuthButton />
 
-        <p className="text-sm text-gray-600 mt-6 text-center">
-          Já tem uma conta? { " " }
-          <a href="/sign-in" className="text-accent hover:underline">
+        <p className="mt-6 text-center text-sm text-text-secondary">
+          Já tem uma conta?{" "}
+          <Link to="/sign-in" className="text-primary font-medium hover:underline">
             Entrar
-          </a>
+          </Link>
         </p>
       </div>
-    </section>
+    </main>
   );
 }

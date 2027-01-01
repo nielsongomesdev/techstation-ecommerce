@@ -9,19 +9,19 @@ export const FooterMenuColumn = ({ menu }: FooterMenuColumnProps) => {
   const { title, items, categorySlug } = menu;
 
   return (
-    <nav>
-      <ul className="flex flex-col gap-3">
+    <nav aria-label={title}>
+      <ul className="flex flex-col gap-1">
         <li>
           {categorySlug ? (
             <Link
               to="/products/category/$category"
               params={{ category: categorySlug }}
-              className="font-bold text-white text-xl hover:text-footer-hover transition-colors"
+              className="inline-block py-1 font-bold text-white text-xl hover:text-footer-hover transition-colors"
             >
               {title}
             </Link>
           ) : (
-            <p className="font-bold text-white text-xl">{title}</p>
+            <p className="py-1 font-bold text-white text-xl">{title}</p>
           )}
         </li>
 
@@ -31,12 +31,12 @@ export const FooterMenuColumn = ({ menu }: FooterMenuColumnProps) => {
               <Link
                 to="/products/category/$category"
                 params={{ category: categorySlug }}
-                className="text-gray-light hover:text-white transition-colors text-xl"
+                className="inline-block py-1 text-gray-light hover:text-white transition-colors text-xl"
               >
                 {item}
               </Link>
             ) : (
-              <span className="text-gray-light text-xl">{item}</span>
+              <span className="inline-block py-1 text-gray-light text-xl">{item}</span>
             )}
           </li>
         ))}

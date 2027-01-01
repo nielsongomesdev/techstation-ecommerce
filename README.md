@@ -30,9 +30,12 @@ Principais recursos:
 src/
 	assets/        # Fontes e imagens
 	components/    # Componentes reutilizáveis de UI
-	contexts/      # Estado global do carrinho
+	config/        # Configuração (endereço da API)
+	contexts/      # Estado global de autenticação e carrinho
+	hooks/         # Hooks reutilizáveis (listagem paginada, gavetas)
 	interfaces/    # Tipagens TypeScript
-	mocks/         # Dados mockados de produtos e categorias
+	mocks/         # Categorias exibidas na home
+	services/      # Chamadas à API
 	pages/         # Rotas e páginas da aplicação
 	router/        # Árvore de rotas gerada
 	styles/        # Estilos globais
@@ -63,6 +66,13 @@ git clone https://github.com/nielsongomesdev/techstation-ecommerce.git
 cd techstation-ecommerce
 npm install
 ```
+
+Variáveis de ambiente (opcional): copie `.env.example` para `.env.local` e ajuste.
+
+| Variável | Descrição |
+| --- | --- |
+| `VITE_API_URL` | Endereço da API. Sem ela, o front usa a API publicada. |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID do Google para o botão "Entrar com Google". |
 
 Ambiente de desenvolvimento:
 

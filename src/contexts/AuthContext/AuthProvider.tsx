@@ -1,131 +1,88 @@
 import { useEffect, useState } from "react";
-import {
-  AuthContext,
-  type Credentials,
-  type RegisterInput,
-  type User,
-} from "./AuthContext";
-
-const API_BASE_URL = "https://techstation-api.onrender.com";
+import { AuthContext, type Credentials, type RegisterInput, type User } from "./AuthContext";
+import { apiRequest } from "../../services/http";
 
 interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+type UserResponse = { user?: User } & Partial<User>;
+
+const jsonHeaders = { "Content-Type": "application/json" };
+
+function extractUser(response: UserResponse): User | null {
+  if (response.user) return response.user;
+
+  return typeof response.id === "number" && typeof response.email === "string" ? (response as User) : null;
+}
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUserProfile = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/profile`, {
-          method: "GET",
-          credentials: "include", // faz com que os cookies sejam enviados junto com a requisição
-        });
+    let isActive = true;
 
-        if (!response.ok) {
-          throw new Error("Erro ao buscar perfil do usuário");
-        }
+    apiRequest<UserResponse>("/auth/profile", { credentials: "include" })
+      .then((response) => {
+        if (isActive) setUser(extractUser(response));
+      })
+      .catch(() => {
+        if (isActive) setUser(null);
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
+      });
 
-        const data = await response.json();
-        setUser(data.user);
-        setIsAuthenticated(true);
-
-        console.log(data.user);
-      } catch (error) {
-        console.error("Erro ao buscar perfil do usuário:", error);
-        setUser(null);
-        setIsAuthenticated(false);
-      }
+    return () => {
+      isActive = false;
     };
-
-    fetchUserProfile();
   }, []);
 
-  async function signIn(credentials: Credentials): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  async function authenticate(path: string, payload: unknown): Promise<void> {
+    const response = await apiRequest<UserResponse>(path, {
       method: "POST",
-      credentials: "include", // faz com que os cookies sejam enviados junto com a requisição
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
+      credentials: "include",
+      headers: jsonHeaders,
+      body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    const authenticatedUser = extractUser(response);
 
-    if (!response.ok) {
-      throw new Error(data.message || "Erro ao fazer login");
+    if (!authenticatedUser) {
+      throw new Error("Não foi possível concluir a autenticação. Tente novamente.");
     }
 
-    setUser(data.user);
-    setIsAuthenticated(true);
+    setUser(authenticatedUser);
   }
 
-  async function signUp(data: RegisterInput): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
+  const signIn = (credentials: Credentials) => authenticate("/auth/login", credentials);
 
-    const result = await response.json();
+  const signUp = (data: RegisterInput) => authenticate("/auth/register", data);
 
-    if (!response.ok) {
-      throw new Error(result.message || "Erro ao registrar usuário");
-    }
-
-    setUser(result.user);
-    setIsAuthenticated(true);
-  }
+  const signInWithGoogle = (credential: string) => authenticate("/auth/google", { credential });
 
   async function signOut(): Promise<void> {
     try {
-      await fetch(`${API_BASE_URL}/auth/signout`, {
-        method: "POST",
-        credentials: "include", // faz com que os cookies sejam enviados junto com a requisição
-      });
-
+      await apiRequest("/auth/signout", { method: "POST", credentials: "include" });
+    } finally {
       setUser(null);
-      setIsAuthenticated(false);
-    } catch (error) {
-      console.error("Erro ao fazer logout:", error);
     }
   }
 
-  async function signInWithGoogle(credential: string): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/auth/google`, {
-      method: "POST",
-      credentials: "include", // faz com que os cookies sejam enviados junto com a requisição
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ credential }),
-    });
-
-    const result = await response.json();
-
-    console.log("result:", result);
-
-    if (!response.ok || !result.user) {
-      throw new Error(result.message || "Erro ao fazer login com Google");
-    }
-
-    setUser(result.user);
-    setIsAuthenticated(true);
-  }
-
-  const value = {
-    user,
-    isAuthenticated,
-    signIn,
-    signUp,
-    signOut,
-    signInWithGoogle,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: user !== null,
+        isLoading,
+        signIn,
+        signUp,
+        signOut,
+        signInWithGoogle,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };

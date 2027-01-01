@@ -7,21 +7,28 @@ interface CardButtonProps {
 }
 
 export const CartButton = ({ onClick }: CardButtonProps) => {
-  const { cart } = useContext(CartContext);
+  const { totalItems } = useContext(CartContext);
+
+  const label =
+    totalItems === 0
+      ? "Abrir carrinho, vazio"
+      : `Abrir carrinho, ${totalItems} ${totalItems === 1 ? "item" : "itens"}`;
 
   return (
     <button
-      className="relative cursor-pointer flex items-center justify-center w-6 h-6"
+      type="button"
+      className="relative cursor-pointer flex items-center justify-center w-11 h-11 rounded-full hover:bg-surface transition-colors"
       onClick={onClick}
+      aria-label={label}
+      aria-haspopup="dialog"
     >
-      <img
-        src={IconCart}
-        alt="Ícone carrinho de compras"
-        className="block w-5 h-5 object-contain"
-      />
-      {cart.length > 0 && (
-        <span className="absolute -top-3 -right-2 bg-error text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
-          {cart.length}
+      <img src={IconCart} alt="" aria-hidden="true" className="block w-5 h-5 object-contain" />
+      {totalItems > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute top-0 right-0 bg-error text-white rounded-full min-w-5 h-5 px-1 flex items-center justify-center text-xs font-medium"
+        >
+          {totalItems > 99 ? "99+" : totalItems}
         </span>
       )}
     </button>

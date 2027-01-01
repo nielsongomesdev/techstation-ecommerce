@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import bannerAbout from "@/assets/images/about-tech.png";
+import bannerAbout from "@/assets/images/about-tech.webp";
 
 export const Route = createFileRoute("/_app/about/")({
   component: RouteComponent,
@@ -20,10 +20,10 @@ function RouteComponent() {
         />
       </div>
 
-      <div className="text-black px-8 py-16 lg:px-20 md:w-1/2 h-full flex flex-col justify-center">
-        <h2 className="text-5xl lg:text-6xl font-medium text-[#333333] mb-8">
+      <div className="px-8 py-16 lg:px-20 md:w-1/2 h-full flex flex-col justify-center">
+        <h1 className="text-5xl lg:text-6xl font-medium text-heading mb-8">
           Sobre nós
-        </h2>
+        </h1>
 
         <p className="text-text-secondary text-lg leading-relaxed mb-5">
           Na TechStation, somos apaixonados por tecnologia e performance. Nosso

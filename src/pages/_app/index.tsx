@@ -9,12 +9,14 @@ export const Route = createFileRoute("/_app/")({
 
 function RouteComponent() {
   return (
-    <main className="py-6">
+    <div className="py-6">
       <Hero />
 
+      <h2 className="sr-only">Categorias</h2>
       <Categories />
 
+      <h2 className="sr-only">Galeria</h2>
       <Gallery />
-    </main>
+    </div>
   );
 }

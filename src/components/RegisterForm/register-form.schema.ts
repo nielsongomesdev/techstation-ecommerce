@@ -3,36 +3,43 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { isValidCPF } from "../../utils/cpf-validator";
 
+const onlyDigits = (value: string) => value.replace(/\D/g, "");
+
+const isPastDate = (value: string) => {
+  const date = Date.parse(value);
+
+  return !Number.isNaN(date) && date < Date.now();
+};
+
 export const registerUserFormSchema = z
   .object({
-    firstName: z.string().nonempty("Primeiro nome é obrigatório"),
-    lastName: z.string().nonempty("Último nome é obrigatório"),
+    firstName: z.string().trim().min(1, "Informe seu nome"),
+    lastName: z.string().trim().min(1, "Informe seu sobrenome"),
 
-    email: z.email("E-mail inválido"),
+    email: z.email("Informe um e-mail válido"),
 
-    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
-
-    confirmPassword: z.string().nonempty("Confirmação de senha é obrigatória"),
-
-    cpf: z
+    password: z
       .string()
-      .min(11, "CPF é obrigatório")
-      .refine(isValidCPF, "CPF inválido"),
+      .min(8, "A senha deve ter pelo menos 8 caracteres")
+      .max(72, "A senha deve ter no máximo 72 caracteres"),
+
+    confirmPassword: z.string().min(1, "Confirme sua senha"),
+
+    cpf: z.string().min(1, "Informe seu CPF").refine(isValidCPF, "CPF inválido"),
 
     birthDate: z
       .string()
-      .refine(
-        (date) => !isNaN(Date.parse(date)),
-        "Data de nascimento inválida"
-      ),
+      .refine((value) => value === "" || isPastDate(value), "Data de nascimento inválida"),
 
-      phone: z.string().nonempty("Telefone é obrigatório")
+    phone: z
+      .string()
+      .min(1, "Informe seu telefone")
+      .refine((value) => [10, 11].includes(onlyDigits(value).length), "Telefone inválido. Use DDD + número"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",
     path: ["confirmPassword"],
   });
-
 
 export type RegisterFormData = z.infer<typeof registerUserFormSchema>;
 
@@ -41,17 +48,19 @@ export const useRegisterForm = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
-    reset
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerUserFormSchema),
     mode: "onBlur",
     defaultValues: {
-        email: "",
-        password: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      cpf: "",
+      birthDate: "",
+      phone: "",
     },
-    criteriaMode: "all",
-
   });
 
   return {
@@ -59,7 +68,5 @@ export const useRegisterForm = () => {
     register,
     errors,
     isSubmitting,
-    setError,
-    reset
-  }
-}
+  };
+};

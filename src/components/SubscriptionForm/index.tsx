@@ -2,10 +2,11 @@ import { useState, type FormEvent } from "react";
 
 export const SubscriptionForm = () => {
   const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
 
   const handleSubscribe = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    alert("Inscrição realizada com sucesso! Fique de olho na sua caixa de entrada.");
+    setSubscribed(true);
     setEmail("");
   };
 
@@ -20,19 +21,28 @@ export const SubscriptionForm = () => {
           type="email"
           id="newsletter"
           name="newsletter"
+          autoComplete="email"
+          required
           placeholder="email@email.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="rounded-[30px] bg-white py-3 px-5 placeholder-border-alt text-black flex-1 focus:outline-none focus:ring-2 focus:ring-accent"
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setSubscribed(false);
+          }}
+          className="rounded-[30px] bg-white py-3 px-5 placeholder-border-alt text-black flex-1 min-h-11 focus:outline-none focus:ring-2 focus:ring-accent"
         />
 
         <button
           type="submit"
-          className="rounded-[30px] bg-primary hover:bg-accent text-white px-6 py-3 font-medium transition-colors cursor-pointer"
+          className="rounded-[30px] bg-primary hover:bg-accent text-white px-6 py-3 min-h-11 font-medium transition-colors cursor-pointer"
         >
           Receber novidades
         </button>
       </div>
+
+      <p role="status" className="min-h-6 text-sm text-gray-light">
+        {subscribed ? "Inscrição simulada com sucesso. Esta loja é uma demonstração." : ""}
+      </p>
     </form>
   );
 };

@@ -4,7 +4,7 @@ export const Copyright = () => {
   return (
     <div className="border-t border-white py-5">
       <p className="text-center text-lg text-surface-alt">
-        {year} TechStation. Todos os direitos reservados.
+        © {year} TechStation. Todos os direitos reservados.
       </p>
     </div>
   );

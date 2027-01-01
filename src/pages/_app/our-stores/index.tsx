@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import OurStoresBanner from "@/assets/images/banner-loja-tech.png";
-import OurStoresImg1 from "@/assets/images/loja-1.png";
-import OurStoresImg2 from "@/assets/images/loja-2.png";
+import OurStoresBanner from "@/assets/images/banner-loja-tech.webp";
+import OurStoresImg1 from "@/assets/images/loja-1.webp";
+import OurStoresImg2 from "@/assets/images/loja-2.webp";
 
 export const Route = createFileRoute("/_app/our-stores/")({
   component: RouteComponent,
@@ -21,13 +21,15 @@ function RouteComponent() {
       />
 
       <div>
-        <h1 className="text-black text-2xl max-w-7xl m-auto my-20 text-center">
+        <h1 className="text-4xl text-center mt-16 mb-6">Nossas lojas</h1>
+
+        <p className="text-xl md:text-2xl max-w-5xl m-auto mb-20 text-center text-text-secondary leading-relaxed">
           Nossas lojas são o coração da nossa marca. Explore a coleção mais
           recente de hardwares, teste a performance dos equipamentos e sinta a
           qualidade da TechStation pessoalmente.
-        </h1>
+        </p>
 
-        <section className="text-black w-full space-y-20">
+        <section className="w-full space-y-20 mb-10">
           <div className="flex flex-col md:flex-row items-center gap-2.5">
             <div className="text-center py-6">
               <h2 className="text-3xl mb-5">Novidades ao vivo</h2>

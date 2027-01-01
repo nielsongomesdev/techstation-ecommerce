@@ -1,7 +1,7 @@
-import categoryTeclados from "@/assets/images/category-teclados.png";
-import categoryMouses from "@/assets/images/category-mouses.png";
-import categoryMonitores from "@/assets/images/category-monitores.png";
-import categoryAudio from "@/assets/images/category-audio.png";
+import categoryTeclados from "@/assets/images/category-teclados.webp";
+import categoryMouses from "@/assets/images/category-mouses.webp";
+import categoryMonitores from "@/assets/images/category-monitores.webp";
+import categoryAudio from "@/assets/images/category-audio.webp";
 
 export const categories = [
   { name: "Teclados", slug: "teclados", image: categoryTeclados },
