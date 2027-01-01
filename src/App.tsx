@@ -4,7 +4,7 @@ import { CartProvider } from "./contexts/CartContext/CartProvider";
 import { AuthProvider } from "./contexts/AuthContext/AuthProvider";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, scrollRestoration: true, defaultPendingMs: 300 });
 
 declare module "@tanstack/react-router" {
   interface Register {

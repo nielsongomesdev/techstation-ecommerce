@@ -2,6 +2,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../contexts/AuthContext/AuthContext";
 import { useRegisterForm, type RegisterFormData } from "./register-form.schema";
 import { useState } from "react";
+import { FormField } from "../FormField";
+import { maskCPF, maskPhone } from "../../utils/input-masks";
+
+const onlyDigits = (value: string) => value.replace(/\D/g, "");
 
 export const RegisterForm = () => {
   const [error, setError] = useState<string | null>(null);
@@ -12,150 +16,118 @@ export const RegisterForm = () => {
 
   const navigate = useNavigate();
 
-    async function handleRegisterUser(data: RegisterFormData) {
-    const { confirmPassword, ...dataWithoutConfirmPassword } = data;
-
+  async function handleRegisterUser(data: RegisterFormData) {
     setError(null);
 
     try {
-      await signUp(dataWithoutConfirmPassword);
+      await signUp({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        password: data.password,
+        cpf: onlyDigits(data.cpf),
+        phone: onlyDigits(data.phone),
+        birthDate: data.birthDate || undefined,
+      });
       navigate({ to: "/" });
     } catch (error) {
-      if (error instanceof Error) {
-        console.error("Erro ao registrar usuário:", error.message);
-        setError(error.message);
-      } else {
-        console.error("Erro ao registrar usuário");
-        setError("Erro ao registrar usuário");
-      }
+      setError(error instanceof Error ? error.message : "Erro ao registrar usuário");
     }
   }
 
   return (
-    <form className="text-black" onSubmit={handleSubmit(handleRegisterUser)}>
-      {/* Campo de e-mail */}
-      <div>
-        <label className="text-xs text-gray-600">E-mail*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.email ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
-          type="email"
-          {...register("email")}
-        />
-
-        {errors.email && (
-          <p className="text-xs text-error mt-1">{errors.email.message}</p>
-        )}
-      </div>
-
-      {/* Campo de senha */}
-      <div>
-        <label className="text-xs text-gray-600">Senha*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.password ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
-          type="password"
-          {...register("password")}
-        />
-
-        {errors.password && (
-          <p className="text-xs text-error mt-1">{errors.password.message}</p>
-        )}
-      </div>
-
-      {/* Campo de confirmar senha */}
-      <div>
-        <label className="text-xs text-gray-600">Confirmar senha*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.confirmPassword ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
-          type="password"
-          {...register("confirmPassword")}
-        />
-
-        {errors.confirmPassword && (
-          <p className="text-xs text-error mt-1">
-            {errors.confirmPassword.message}
-          </p>
-        )}
-      </div>
-
-      {/* Campo de nome */}
-      <div>
-        <label className="text-xs text-gray-600">Nome*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.firstName ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit(handleRegisterUser)} noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label="Nome"
           type="text"
+          autoComplete="given-name"
+          error={errors.firstName?.message}
           {...register("firstName")}
         />
 
-        {errors.firstName && (
-          <p className="text-xs text-error mt-1">{errors.firstName.message}</p>
-        )}
-      </div>
-
-      {/* Campo de sobrenome */}
-      <div>
-        <label className="text-xs text-gray-600">Sobrenome*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.lastName ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
+        <FormField
+          label="Sobrenome"
           type="text"
+          autoComplete="family-name"
+          error={errors.lastName?.message}
           {...register("lastName")}
         />
-
-        {errors.lastName && (
-          <p className="text-xs text-error mt-1">{errors.lastName.message}</p>
-        )}
       </div>
 
-      {/* Campo de CPF */}
-      <div>
-        <label className="text-xs text-gray-600">CPF*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.cpf ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
+      <FormField
+        label="E-mail"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        error={errors.email?.message}
+        {...register("email")}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label="CPF"
           type="text"
-          {...register("cpf")}
+          inputMode="numeric"
+          placeholder="000.000.000-00"
+          error={errors.cpf?.message}
+          {...register("cpf", {
+            onChange: (event) => {
+              event.target.value = maskCPF(event.target.value);
+            },
+          })}
         />
 
-        {errors.cpf && (
-          <p className="text-xs text-error mt-1">{errors.cpf.message}</p>
-        )}
-      </div>
-
-      {/* Campo de data de nascimento */}
-      <div>
-        <label className="text-xs text-gray-600">Data de nascimento</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.birthDate ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
-          type="date"
-          {...register("birthDate")}
-        />
-
-        {errors.birthDate && (
-          <p className="text-xs text-error mt-1">{errors.birthDate.message}</p>
-        )}
-      </div>
-
-      {/* Campo de celular */}
-      <div>
-        <label className="text-xs text-gray-600">Telefone*</label>
-        <input
-          className={`w-full border rounded-xs px-1 mt-1 focus:outline-none focus:ring-2 ${errors.phone ? "border-red-500 focus:ring-red-400" : "border-border focus:ring-accent"}`}
+        <FormField
+          label="Telefone"
           type="tel"
-          {...register("phone")}
+          autoComplete="tel-national"
+          inputMode="tel"
+          placeholder="(00) 00000-0000"
+          error={errors.phone?.message}
+          {...register("phone", {
+            onChange: (event) => {
+              event.target.value = maskPhone(event.target.value);
+            },
+          })}
         />
-
-        {errors.phone && (
-          <p className="text-xs text-error mt-1">{errors.phone.message}</p>
-        )}
       </div>
 
-      <button
-        disabled={isSubmitting}
-        className="bg-accent text-white font-semibold uppercase rounded-md py-3 transition-all hover:bg-accent-hover disabled:opacity-50 w-full cursor-pointer mt-4"
-      >
-        {isSubmitting ? "Enviando..." : "Continuar"}
+      <FormField
+        label="Data de nascimento"
+        type="date"
+        autoComplete="bday"
+        optional
+        error={errors.birthDate?.message}
+        {...register("birthDate")}
+      />
+
+      <FormField
+        label="Senha"
+        type="password"
+        autoComplete="new-password"
+        hint="Use pelo menos 8 caracteres."
+        error={errors.password?.message}
+        {...register("password")}
+      />
+
+      <FormField
+        label="Confirmar senha"
+        type="password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+        {...register("confirmPassword")}
+      />
+
+      {error && (
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-error text-center">
+          {error}
+        </p>
+      )}
+
+      <button type="submit" disabled={isSubmitting} className="btn btn-brand w-full">
+        {isSubmitting ? "Criando conta..." : "Criar conta"}
       </button>
-
-      { error && <p className="text-red-500 text-sm text-center mt-4">{error}</p> }
-
     </form>
   );
 };

@@ -7,35 +7,33 @@ import { GoogleAuthButton } from "../../components/GoogleAuthButton";
 export const Route = createFileRoute("/_auth/sign-in")({
   component: RouteComponent,
   head: () => ({
-    meta: [{ title: "Login - TechStation" }],
+    meta: [{ title: "Entrar - TechStation" }],
   }),
 });
 
 function RouteComponent() {
   return (
-    <section className="text-black bg-surface h-screen w-full flex justify-center items-center p-5">
-      <div className="w-112.5 bg-white rounded-[18px] p-10 shadow-md">
-        <div className="flex flex-col">
-          <Logo />
+    <main className="bg-surface min-h-screen w-full flex justify-center items-center p-5">
+      <div className="w-full max-w-112.5 bg-white rounded-2xl p-6 sm:p-10 shadow-md flex flex-col">
+        <Logo />
 
-          <h2 className="text-black font-bold text-[21px] mb-2">Entrar</h2>
+        <h1 className="font-bold text-2xl mt-6 mb-1">Entrar</h1>
 
-          <p className="mb-3.5">Escoha como você gostaria de fazer login</p>
+        <p className="mb-5 text-text-secondary">Escolha como você gostaria de fazer login.</p>
 
-          <GoogleAuthButton />
+        <GoogleAuthButton />
 
-          <Separator />
+        <Separator />
 
-          <LoginForm />
+        <LoginForm />
 
-          <p className="mt-3.5 text-center">
-            Ainda não possui conta?{" "}
-            <Link to="/sign-up" className="ml-1 text-accent hover:underline">
-              Cadastre-se
-            </Link>
-          </p>
-        </div>
+        <p className="mt-6 text-center text-sm text-text-secondary">
+          Ainda não possui conta?{" "}
+          <Link to="/sign-up" className="text-primary font-medium hover:underline">
+            Cadastre-se
+          </Link>
+        </p>
       </div>
-    </section>
+    </main>
   );
 }

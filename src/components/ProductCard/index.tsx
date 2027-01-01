@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { Product } from "../../interfaces/product";
-import { MdAddShoppingCart } from "react-icons/md";
+import { MdAddShoppingCart, MdCheck } from "react-icons/md";
 import { CartContext } from "../../contexts/CartContext/CartContext";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { formatCurrency } from "../../utils/format-currency";
+import { ProductImage } from "../ProductImage";
 
 interface ProductCardProps {
   product: Product;
@@ -11,38 +12,78 @@ interface ProductCardProps {
 
 export const ProductCard = ({ product }: ProductCardProps) => {
   const { addToCart } = useContext(CartContext);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const isOutOfStock = product.stock <= 0;
+
+  useEffect(() => {
+    if (!justAdded) return;
+
+    const timeout = window.setTimeout(() => setJustAdded(false), 1800);
+
+    return () => window.clearTimeout(timeout);
+  }, [justAdded]);
+
+  const handleAddToCart = () => {
+    addToCart(product);
+    setJustAdded(true);
+  };
 
   return (
-    <div className="bg-white rounded-2xl shadow-md h-full flex flex-col overflow-hidden">
+    <article className="bg-white rounded-2xl shadow-md h-full flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-lg focus-within:shadow-lg">
       <Link
         to="/products/$productId"
         params={{ productId: String(product.id) }}
         className="block bg-surface"
+        aria-label={`Ver detalhes de ${product.name}`}
       >
         <div className="aspect-4/3 p-4 flex items-center justify-center">
-          <img
-            className="w-full h-full object-contain"
-            src={product.images[0]}
+          <ProductImage
+            className="w-full h-full object-contain rounded-lg"
+            src={product.images?.[0]}
             alt={product.name}
-            loading="lazy"
-            decoding="async"
           />
         </div>
       </Link>
 
-      <div className="text-black p-4 flex flex-col flex-1">
-        <h3 className="text-lg font-semibold min-h-16">{product.name}</h3>
+      <div className="p-4 flex flex-col flex-1">
+        <h3 className="text-lg font-medium min-h-14">
+          <Link
+            to="/products/$productId"
+            params={{ productId: String(product.id) }}
+            className="hover:text-primary transition-colors"
+          >
+            {product.name}
+          </Link>
+        </h3>
 
-        <p className="mb-2">{product.colors[0]}</p>
+        {product.colors?.[0] && <p className="mb-2 text-sm text-text-secondary">{product.colors.join(" · ")}</p>}
 
-        <div className="flex justify-between mt-auto">
-          <p className="font-bold">{formatCurrency(product.price)}</p>
+        <div className="flex items-center justify-between gap-3 mt-auto">
+          <div>
+            <p className="font-bold text-lg">{formatCurrency(product.price)}</p>
+            {isOutOfStock && <p className="text-sm text-error">Indisponível</p>}
+          </div>
 
-          <button className="cursor-pointer" onClick={() => addToCart(product)}>
-            <MdAddShoppingCart className="h-7 w-7" />
+          <button
+            type="button"
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${justAdded ? "bg-success text-white" : "bg-surface hover:bg-primary hover:text-white"}`}
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            aria-label={justAdded ? `${product.name} adicionado ao carrinho` : `Adicionar ${product.name} ao carrinho`}
+          >
+            {justAdded ? (
+              <MdCheck className="h-6 w-6" aria-hidden="true" />
+            ) : (
+              <MdAddShoppingCart className="h-6 w-6" aria-hidden="true" />
+            )}
           </button>
         </div>
+
+        <span className="sr-only" aria-live="polite">
+          {justAdded ? `${product.name} adicionado ao carrinho` : ""}
+        </span>
       </div>
-    </div>
+    </article>
   );
 };

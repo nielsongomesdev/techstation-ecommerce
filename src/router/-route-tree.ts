@@ -11,11 +11,11 @@
 import { Route as rootRouteImport } from './../pages/__root'
 import { Route as AppLayoutRouteImport } from './../pages/_app/layout'
 import { Route as AppIndexRouteImport } from './../pages/_app/index'
-import { Route as AuthSignUpRouteImport } from './../pages/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './../pages/_auth/sign-in'
-import { Route as AppProductsIndexRouteImport } from './../pages/_app/products/index'
-import { Route as AppOurStoresIndexRouteImport } from './../pages/_app/our-stores/index'
+import { Route as AuthSignUpRouteImport } from './../pages/_auth/sign-up'
 import { Route as AppAboutIndexRouteImport } from './../pages/_app/about/index'
+import { Route as AppOurStoresIndexRouteImport } from './../pages/_app/our-stores/index'
+import { Route as AppProductsIndexRouteImport } from './../pages/_app/products/index'
 import { Route as AppProductsProductIdRouteImport } from './../pages/_app/products/$productId'
 import { Route as AppProductsCategoryCategoryRouteImport } from './../pages/_app/products/category/$category'
 
@@ -28,19 +28,19 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppLayoutRoute,
 } as any)
-const AuthSignUpRoute = AuthSignUpRouteImport.update({
-  id: '/_auth/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/_auth/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/_auth/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAboutIndexRoute = AppAboutIndexRouteImport.update({
+  id: '/about/',
+  path: '/about/',
   getParentRoute: () => AppLayoutRoute,
 } as any)
 const AppOurStoresIndexRoute = AppOurStoresIndexRouteImport.update({
@@ -48,9 +48,9 @@ const AppOurStoresIndexRoute = AppOurStoresIndexRouteImport.update({
   path: '/our-stores/',
   getParentRoute: () => AppLayoutRoute,
 } as any)
-const AppAboutIndexRoute = AppAboutIndexRouteImport.update({
-  id: '/about/',
-  path: '/about/',
+const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
   getParentRoute: () => AppLayoutRoute,
 } as any)
 const AppProductsProductIdRoute = AppProductsProductIdRouteImport.update({
@@ -153,13 +153,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppLayoutRoute
     }
-    '/_auth/sign-up': {
-      id: '/_auth/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof AuthSignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_auth/sign-in': {
       id: '/_auth/sign-in'
       path: '/sign-in'
@@ -167,11 +160,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/products/': {
-      id: '/_app/products/'
-      path: '/products'
-      fullPath: '/products/'
-      preLoaderRoute: typeof AppProductsIndexRouteImport
+    '/_auth/sign-up': {
+      id: '/_auth/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/about/': {
+      id: '/_app/about/'
+      path: '/about'
+      fullPath: '/about/'
+      preLoaderRoute: typeof AppAboutIndexRouteImport
       parentRoute: typeof AppLayoutRoute
     }
     '/_app/our-stores/': {
@@ -181,11 +181,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOurStoresIndexRouteImport
       parentRoute: typeof AppLayoutRoute
     }
-    '/_app/about/': {
-      id: '/_app/about/'
-      path: '/about'
-      fullPath: '/about/'
-      preLoaderRoute: typeof AppAboutIndexRouteImport
+    '/_app/products/': {
+      id: '/_app/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof AppProductsIndexRouteImport
       parentRoute: typeof AppLayoutRoute
     }
     '/_app/products/$productId': {

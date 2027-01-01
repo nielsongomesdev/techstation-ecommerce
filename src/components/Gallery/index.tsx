@@ -1,9 +1,9 @@
-import galeriaTech1 from "../../assets/images/galeria-tech-1.png";
-import galeriaTech2 from "../../assets/images/galeria-tech-2.png";
-import galeriaTech3 from "../../assets/images/galeria-tech-3.png";
-import galeriaTech4 from "../../assets/images/galeria-tech-4.png";
-import galeriaTech5 from "../../assets/images/galeria-tech-5.png";
-import galeriaTech6 from "../../assets/images/galeria-tech-6.png";
+import galeriaTech1 from "../../assets/images/galeria-tech-1.webp";
+import galeriaTech2 from "../../assets/images/galeria-tech-2.webp";
+import galeriaTech3 from "../../assets/images/galeria-tech-3.webp";
+import galeriaTech4 from "../../assets/images/galeria-tech-4.webp";
+import galeriaTech5 from "../../assets/images/galeria-tech-5.webp";
+import galeriaTech6 from "../../assets/images/galeria-tech-6.webp";
 import styles from "./Gallery.module.css";
 import { Overlay } from "../Overlay";
 import { Button } from "../Button";

@@ -12,34 +12,68 @@ export interface ProductCart extends Product {
 
 const localStorageKey = "@TechStation:cart";
 
+function isCartItem(item: unknown): item is ProductCart {
+  if (typeof item !== "object" || item === null) return false;
+
+  const candidate = item as Partial<ProductCart>;
+
+  return (
+    typeof candidate.id === "number" &&
+    typeof candidate.name === "string" &&
+    typeof candidate.price === "number" &&
+    typeof candidate.quantity === "number" &&
+    candidate.quantity > 0 &&
+    Array.isArray(candidate.images)
+  );
+}
+
+function readStoredCart(): ProductCart[] {
+  try {
+    const stored = localStorage.getItem(localStorageKey);
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+
+    return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+  } catch {
+    return [];
+  }
+}
+
 export const CartProvider = ({ children }: CartProviderProps) => {
-  const [cart, setCart] = useState<ProductCart[]>(() => {
-    const cartFromLocalStorage = localStorage.getItem(localStorageKey);
-    return cartFromLocalStorage !== null ? JSON.parse(cartFromLocalStorage) : []
-  });
+  const [cart, setCart] = useState<ProductCart[]>(readStoredCart);
 
   useEffect(() => {
-    localStorage.setItem(localStorageKey, JSON.stringify(cart));
+    try {
+      localStorage.setItem(localStorageKey, JSON.stringify(cart));
+    } catch {
+      return;
+    }
   }, [cart]);
 
-  function addToCart(product: Product): void {
-    const productExistsInCart = cart.find(
-      (itemIncart) => itemIncart.id === product.id
+  function changeQuantity(productId: number, delta: number): void {
+    setCart((current) =>
+      current.map((item) => {
+        if (item.id !== productId) return item;
+
+        const maxQuantity = item.stock > 0 ? item.stock : item.quantity;
+        const quantity = Math.min(Math.max(item.quantity + delta, 1), maxQuantity);
+
+        return { ...item, quantity };
+      }),
     );
+  }
 
-    let newCart;
+  function addToCart(product: Product): void {
+    setCart((current) => {
+      const alreadyInCart = current.some((item) => item.id === product.id);
 
-    if (productExistsInCart) {
-      newCart = cart.map((itemInCart) =>
-        itemInCart.id === product.id
-          ? { ...itemInCart, quantity: itemInCart.quantity + 1 }
-          : itemInCart
+      if (!alreadyInCart) return [...current, { ...product, quantity: 1 }];
+
+      return current.map((item) =>
+        item.id === product.id
+          ? { ...item, quantity: Math.min(item.quantity + 1, Math.max(product.stock, item.quantity)) }
+          : item,
       );
-    } else {
-      newCart = [...cart, { ...product, quantity: 1 }];
-    }
-
-    setCart(newCart);
+    });
   }
 
   function clearCart(): void {
@@ -47,55 +81,26 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   }
 
   function removeFromCart(productId: number): void {
-    setCart(cart.filter((itemInCart) => itemInCart.id !== productId));
+    setCart((current) => current.filter((item) => item.id !== productId));
   }
 
-  function incrementInCart(product: ProductCart): void {
-    updateProductQuantity(product, product.quantity + 1);
-  }
-
-  function decrementInCart(product: ProductCart): void {
-    updateProductQuantity(product, product.quantity - 1);
-  }
-
-  function updateProductQuantity(
-    product: ProductCart,
-    newQuantity: number
-  ): void {
-    if (newQuantity <= 0) return;
-
-    const productExistsInCart = cart.find(
-      (itemIncart) => itemIncart.id === product.id
-    );
-
-    if (!productExistsInCart) return;
-
-    const newCart = cart.map((itemInCart) =>
-      itemInCart.id === product.id
-        ? { ...itemInCart, quantity: newQuantity }
-        : itemInCart
-    );
-
-    setCart(newCart);
-  }
+  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
         cart,
+        totalItems,
+        subtotal,
         addToCart,
         clearCart,
         removeFromCart,
-        incrementInCart,
-        decrementInCart,
+        incrementInCart: (product) => changeQuantity(product.id, 1),
+        decrementInCart: (product) => changeQuantity(product.id, -1),
       }}
     >
       {children}
     </CartContext.Provider>
   );
 };
-
-// - adicionar um produto ao carrinho
-// - remover um produto do carrinho
-// - incrementar a quantidade de um produto
-// - decrementar a quantidade de um produto

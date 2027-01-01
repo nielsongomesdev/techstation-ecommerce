@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useCEPForm } from "./cep-form.schema";
 import type { Address } from "../../interfaces/address";
 import { formatCurrency } from "../../utils/format-currency";
+import { maskCEP } from "../../utils/input-masks";
 
 const SHIPPING_BY_REGION: Record<string, number> = {
   Norte: 39.9,
@@ -15,6 +16,8 @@ export const CEPForm = () => {
   const { register, handleSubmit, errors, isSubmitting } = useCEPForm();
   const [address, setAddress] = useState<Address | null>(null);
   const [addressError, setAddressError] = useState<string | null>(null);
+  const inputId = useId();
+  const errorId = `${inputId}-error`;
 
   const onSubmit = async ({ cep }: { cep: string }) => {
     setAddressError(null);
@@ -22,9 +25,12 @@ export const CEPForm = () => {
 
     try {
       const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-      const data = await response.json();
 
-      console.log("data.erro", data.erro);
+      if (!response.ok) {
+        throw new Error("Falha na consulta do CEP");
+      }
+
+      const data = await response.json();
 
       if (data.erro) {
         setAddressError("CEP não encontrado.");
@@ -33,64 +39,71 @@ export const CEPForm = () => {
 
       const shippingCost = SHIPPING_BY_REGION[data.regiao];
 
-      if (!shippingCost) {
+      if (shippingCost === undefined) {
         setAddressError("Região não suportada para entrega.");
         return;
       }
 
-      console.log(data.regiao);
-      console.log(shippingCost);
-
-      setAddress({ ...data, shippingCost: shippingCost });
+      setAddress({ ...data, shippingCost });
     } catch {
-      setAddressError(
-        "Ocorreu um erro ao buscar o CEP. Tente novamente mais tarde.",
-      );
+      setAddressError("Ocorreu um erro ao buscar o CEP. Tente novamente mais tarde.");
     }
   };
 
+  const fieldError = errors.cep?.message ? String(errors.cep.message) : null;
+
   return (
     <>
-      <form className="flex gap-3" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <div className="flex flex-col flex-1">
+      <form className="flex flex-col gap-1" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <label htmlFor={inputId} className="text-sm font-medium text-text-secondary">
+          Calcular frete e entrega
+        </label>
+
+        <div className="flex gap-3">
           <input
+            id={inputId}
             type="text"
-            placeholder="Insira seu CEP"
-            className={`border border-border rounded-md p-3 ${errors.cep ? "border-error" : ""}`}
-            {...register("cep")}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="00000-000"
+            className="field-input flex-1"
+            aria-invalid={fieldError ? true : undefined}
+            aria-describedby={fieldError ? errorId : undefined}
+            {...register("cep", {
+              onChange: (event) => {
+                event.target.value = maskCEP(event.target.value);
+              },
+            })}
           />
-          {errors.cep && (
-            <span className="text-error text-sm mt-1">
-              {String(errors.cep.message)}
-            </span>
-          )}
+
+          <button type="submit" className="btn btn-dark" disabled={isSubmitting}>
+            {isSubmitting ? "Calculando..." : "Calcular"}
+          </button>
         </div>
-        <button
-          type="submit"
-          className="bg-black text-white py-3 px-6 rounded-md cursor-pointer hover:bg-gray-800 disabled:opacity-50"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Calculando..." : "Calcular"}
-        </button>
+
+        {fieldError && (
+          <p id={errorId} role="alert" className="text-error text-sm">
+            {fieldError}
+          </p>
+        )}
       </form>
 
-      {addressError && (
-        <div className="mt-4">
-          <p className="text-red-600 text-sm ">{addressError}</p>
-        </div>
-      )}
+      <div aria-live="polite">
+        {addressError && <p className="mt-3 text-error text-sm">{addressError}</p>}
 
-      {address && (
-        <div className="mt-4">
-          <p>
-            <strong>Região:</strong> {address.regiao}
-          </p>
-          <p>
-            <strong>Custo de entrega:</strong>{" "}
-            {formatCurrency(address.shippingCost)}
-          </p>
-        </div>
-      )}
+        {address && (
+          <dl className="mt-3 rounded-md bg-white p-4 text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt className="font-medium">Destino:</dt>
+            <dd>
+              {address.localidade} - {address.uf}
+            </dd>
+            <dt className="font-medium">Região:</dt>
+            <dd>{address.regiao}</dd>
+            <dt className="font-medium">Frete:</dt>
+            <dd className="font-bold">{formatCurrency(address.shippingCost)}</dd>
+          </dl>
+        )}
+      </div>
     </>
   );
 };

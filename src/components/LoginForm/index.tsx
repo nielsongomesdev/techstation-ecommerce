@@ -1,66 +1,72 @@
-import { z } from "zod";   
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../../contexts/AuthContext/AuthContext";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { FormField } from "../FormField";
 
-export const LoginForm  = () => {
+const signInFormSchema = z.object({
+  email: z.email("Informe um e-mail válido"),
+  password: z.string().min(1, "Informe sua senha"),
+});
 
-    const [error, setError] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+type SignInFormData = z.infer<typeof signInFormSchema>;
 
-    const { signIn } = useAuth();
+export const LoginForm = () => {
+  const [error, setError] = useState<string | null>(null);
 
-    const navigate = useNavigate();
+  const { signIn } = useAuth();
 
-    const signIFormSchema = z.object({
-        email: z.email("E-mail inválido"),
-        password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-    });
+  const navigate = useNavigate();
 
-    type SignInFormData = z.infer<typeof signIFormSchema>;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInFormData>({
+    resolver: zodResolver(signInFormSchema),
+  });
 
-    const { register, handleSubmit, formState: { errors } } = useForm<SignInFormData>({
-        resolver: zodResolver(signIFormSchema),
-    });
+  const onSubmit = async (data: SignInFormData) => {
+    setError(null);
 
-    const onSubmit = async (data: SignInFormData) => {
-        setIsSubmitting(true);
+    try {
+      await signIn(data);
+      navigate({ to: "/" });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Erro desconhecido ao fazer login");
+    }
+  };
 
-        try {
-            await signIn(data);
-            navigate({ to: "/" });
-        } catch (error) {
-            if (error instanceof Error) {
-                setError(error.message);
-            } else {
-                setError("Erro desconhecido ao fazer login");
-            }
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+  return (
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <FormField
+        label="E-mail"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        error={errors.email?.message}
+        {...register("email")}
+      />
 
-    return (
-        <form className="flex flex-col gap-3.5" onSubmit={handleSubmit(onSubmit)}>
-            <input className="border rounded-[1px] border-gray-200 w-full text-black p-3" type="email" placeholder="E-mail" {...register("email")}/>
+      <FormField
+        label="Senha"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        {...register("password")}
+      />
 
-            { errors.email && <span className="text-red-500 text-sm">{errors.email.message}</span> }
+      {error && (
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-error text-center">
+          {error}
+        </p>
+      )}
 
-            <input className="border rounded-[1px] border-gray-200 w-full text-black p-3" type="password" placeholder="Senha" {...register("password")}/>
-
-            { errors.password && <span className="text-red-500 text-sm">{errors.password.message}</span> }
-
-            { error && <span className="text-red-500 text-sm text-center">{error}</span> }
-
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-[#212A2F] w-full p-3.5 rounded-[1px] text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-                {isSubmitting ? "Enviando ..." : "Continuar"}
-            </button>
-        </form>
-    )
-}
+      <button type="submit" disabled={isSubmitting} className="btn btn-brand w-full">
+        {isSubmitting ? "Entrando..." : "Entrar"}
+      </button>
+    </form>
+  );
+};

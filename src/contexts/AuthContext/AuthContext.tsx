@@ -1,41 +1,40 @@
 import { createContext, useContext } from "react";
 
 export type User = {
-	id: string;
-	email: string;
-	firstName?: string;
-	lastName?: string;
-	avatarUrl?: string;
-	phone?: string;
-	cpf?: string;
-	birthDate?: string;
+  id: number;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string | null;
+  cpf?: string | null;
+  birthDate?: string | null;
 };
 
 export type Credentials = {
-	email: string;
-	password: string;
+  email: string;
+  password: string;
 };
 
 export type RegisterInput = Credentials & {
-	firstName: string;
-	lastName: string;
-	phone: string;
-	cpf: string;
-	birthDate?: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  cpf: string;
+  birthDate?: string;
 };
 
 interface AuthContextType {
-	user: User | null;
-	isAuthenticated: boolean;
-	signIn: (credentials: Credentials) => Promise<void>;
-	signUp: (data: RegisterInput) => Promise<void>;
-	signOut: () => Promise<void>;
-	signInWithGoogle: (credential: string) => Promise<void>;
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  signIn: (credentials: Credentials) => Promise<void>;
+  signUp: (data: RegisterInput) => Promise<void>;
+  signOut: () => Promise<void>;
+  signInWithGoogle: (credential: string) => Promise<void>;
 }
 
 export const AuthContext = createContext({} as AuthContextType);
 
 export function useAuth() {
-	return useContext(AuthContext);
+  return useContext(AuthContext);
 }
-

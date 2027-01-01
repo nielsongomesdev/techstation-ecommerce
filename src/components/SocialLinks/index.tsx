@@ -18,8 +18,8 @@ export const SocialLinks = () => {
       <ul className="flex gap-5">
         {socialLinks.map(({ href, icon, name }) => (
           <li key={name}>
-            <a href={href} aria-label={name}>
-              <img src={icon} alt={name} />
+            <a href={href} aria-label={name} className="inline-block">
+              <img src={icon} alt="" width={32} height={32} />
             </a>
           </li>
         ))}

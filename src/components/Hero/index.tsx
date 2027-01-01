@@ -1,4 +1,4 @@
-import Banner from "@/assets/images/banner-tech.png";
+import Banner from "@/assets/images/banner-tech.webp";
 import { Button } from "../Button";
 import { Overlay } from "../Overlay";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -13,6 +13,7 @@ export const Hero = () => {
           src={Banner}
           alt="Setup TechStation com monitor e periféricos"
           loading="eager"
+          fetchPriority="high"
           decoding="async"
           className="w-full h-full object-cover rounded-[20px]"
         />
@@ -20,6 +21,7 @@ export const Hero = () => {
         <Overlay
           title=""
           subtitle="Performance extrema para o seu setup."
+          headingLevel="h1"
           className="bottom-0 px-6 md:px-24 pb-24 justify-end md:items-end"
         >
           <Button
